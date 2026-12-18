@@ -1,0 +1,363 @@
+<!-- このファイルは scripts/build.ts が生成します。直接編集しないでください。 -->
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --bg: var(--figma-color-bg, #fff);
+        --bg-2: var(--figma-color-bg-secondary, #f5f5f5);
+        --text: var(--figma-color-text, #1e1e1e);
+        --text-2: var(--figma-color-text-secondary, #6b6b6b);
+        --border: var(--figma-color-border, #e6e6e6);
+        --brand: var(--figma-color-bg-brand, #0d99ff);
+        --ok: var(--figma-color-text-success, #14ae5c);
+        --warn: var(--figma-color-text-warning, #bd8a00);
+        --danger: var(--figma-color-text-danger, #f24822);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 12px;
+        font: 12px/1.5 Inter, -apple-system, "Hiragino Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      h1 { font-size: 13px; margin: 0; font-weight: 600; }
+      #status { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--bg-2); margin-top: 10px; }
+      #status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: none; background: var(--text-2); }
+      #status[data-kind="connected"]::before { background: var(--ok); }
+      #status[data-kind="connecting"]::before { background: var(--warn); }
+      #status[data-kind="disconnected"]::before { background: var(--danger); }
+      #status-text { word-break: break-all; }
+      .label { color: var(--text-2); font-size: 11px; margin-top: 12px; }
+      #channel {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        padding: 8px 10px;
+        font: 600 20px/1.2 ui-monospace, Menlo, monospace;
+        letter-spacing: 0.08em;
+        text-align: left;
+        color: var(--text);
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: copy;
+      }
+      #file { color: var(--text-2); margin-top: 4px; word-break: break-all; }
+      .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+      .row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+      body.readonly #readonly-hint { display: inline; }
+      #readonly-hint { display: none; color: var(--warn); }
+      button {
+        font: inherit;
+        padding: 4px 10px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        cursor: pointer;
+      }
+      details { margin-top: 12px; }
+      summary { cursor: pointer; color: var(--text-2); }
+      input[type="number"] { width: 80px; font: inherit; padding: 2px 6px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; }
+      .log-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; }
+      #log { list-style: none; margin: 4px 0 0; padding: 0; max-height: 230px; overflow-y: auto; border-top: 1px solid var(--border); }
+      #log li { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); word-break: break-all; }
+      #log .time { color: var(--text-2); flex: none; font-variant-numeric: tabular-nums; }
+      #log li[data-kind="run"] .text { color: var(--warn); }
+      #log li[data-kind="ok"] .text { color: var(--text); }
+      #log li[data-kind="error"] .text { color: var(--danger); }
+      #log li[data-kind="info"] .text { color: var(--text-2); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Figma MCP</h1>
+      <button id="btn-connect">切断</button>
+    </header>
+    <div id="status" data-kind="connecting"><span id="status-text">起動中…</span></div>
+
+    <div class="label">チャンネル（クリックでコピー）</div>
+    <button id="channel" title="クリックでコピー"></button>
+    <div id="file"></div>
+
+    <div class="row">
+      <label><input type="checkbox" id="readonly" /> 読み取り専用</label>
+      <span id="readonly-hint">書き換えのコマンドは断ります</span>
+    </div>
+
+    <div class="log-head">
+      <span class="label">実行したコマンド</span>
+      <button id="btn-clear">消去</button>
+    </div>
+    <ul id="log"></ul>
+
+    <script>
+      "use strict";
+(() => {
+  var __defProp = Object.defineProperty;
+  var __getOwnPropSymbols = Object.getOwnPropertySymbols;
+  var __hasOwnProp = Object.prototype.hasOwnProperty;
+  var __propIsEnum = Object.prototype.propertyIsEnumerable;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __spreadValues = (a, b) => {
+    for (var prop in b || (b = {}))
+      if (__hasOwnProp.call(b, prop))
+        __defNormalProp(a, prop, b[prop]);
+    if (__getOwnPropSymbols)
+      for (var prop of __getOwnPropSymbols(b)) {
+        if (__propIsEnum.call(b, prop))
+          __defNormalProp(a, prop, b[prop]);
+      }
+    return a;
+  };
+
+  // src/shared/protocol.ts
+  function isBase64Bytes(value) {
+    return typeof value === "object" && value !== null && typeof value.$base64 === "string";
+  }
+
+  // src/plugin/ui/ui.ts
+  var HOST = "localhost";
+  var LOG_LIMIT = 40;
+  var state = {
+    ws: null,
+    connected: false,
+    channel: randomChannel(),
+    meta: null,
+    settings: { port: 3055, readOnly: false },
+    retries: 0,
+    retryTimer: 0,
+    manualDisconnect: false,
+    inflight: /* @__PURE__ */ new Map()
+  };
+  function randomChannel() {
+    const chars = "abcdefghijklmnopqrstuvwxyz";
+    let out = "";
+    const values = new Uint32Array(8);
+    crypto.getRandomValues(values);
+    for (const v of values) out += chars[v % chars.length];
+    return out;
+  }
+  var $ = (id) => document.getElementById(id);
+  function setStatus(kind, text) {
+    const status = $("status");
+    status.dataset.kind = kind;
+    $("status-text").textContent = text;
+    $("btn-connect").textContent = kind === "disconnected" ? "接続" : "切断";
+  }
+  function render() {
+    $("channel").textContent = state.channel;
+    $("file").textContent = state.meta ? `${state.meta.fileName} / ${state.meta.pageName}` : "";
+    $("readonly").checked = state.settings.readOnly;
+    document.body.classList.toggle("readonly", state.settings.readOnly);
+  }
+  function addLog(text, kind) {
+    var _a;
+    const list = $("log");
+    const row = document.createElement("li");
+    row.dataset.kind = kind;
+    const time = (/* @__PURE__ */ new Date()).toLocaleTimeString("ja-JP", { hour12: false });
+    row.innerHTML = `<span class="time">${time}</span><span class="text"></span>`;
+    row.querySelector(".text").textContent = text;
+    list.prepend(row);
+    while (list.children.length > LOG_LIMIT) (_a = list.lastElementChild) == null ? void 0 : _a.remove();
+    return row;
+  }
+  function bytesToBase64(bytes) {
+    let binary = "";
+    const chunk = 32768;
+    for (let i = 0; i < bytes.length; i += chunk) {
+      binary += String.fromCharCode.apply(null, Array.from(bytes.subarray(i, i + chunk)));
+    }
+    return btoa(binary);
+  }
+  function base64ToBytes(base64) {
+    const binary = atob(base64);
+    const bytes = new Uint8Array(binary.length);
+    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+    return bytes;
+  }
+  function encodeBytes(value) {
+    if (value instanceof Uint8Array) return { $base64: bytesToBase64(value) };
+    if (Array.isArray(value)) return value.map(encodeBytes);
+    if (value && typeof value === "object") {
+      const out = {};
+      for (const [k, v] of Object.entries(value)) out[k] = encodeBytes(v);
+      return out;
+    }
+    return value;
+  }
+  function decodeBytes(value) {
+    if (isBase64Bytes(value)) return base64ToBytes(value.$base64);
+    if (Array.isArray(value)) return value.map(decodeBytes);
+    if (value && typeof value === "object") {
+      const out = {};
+      for (const [k, v] of Object.entries(value)) out[k] = decodeBytes(v);
+      return out;
+    }
+    return value;
+  }
+  function send(message) {
+    if (state.ws && state.ws.readyState === WebSocket.OPEN) {
+      state.ws.send(JSON.stringify(message));
+      return true;
+    }
+    return false;
+  }
+  function connect() {
+    clearTimeout(state.retryTimer || void 0);
+    state.manualDisconnect = false;
+    if (!state.meta) return;
+    const url = `ws://${HOST}:${state.settings.port}`;
+    setStatus("connecting", `接続中… ${url}`);
+    let ws;
+    try {
+      ws = new WebSocket(url);
+    } catch (error) {
+      scheduleReconnect();
+      return;
+    }
+    state.ws = ws;
+    ws.onopen = () => {
+      ws.send(JSON.stringify({ type: "hello", role: "plugin", channel: state.channel, meta: state.meta }));
+    };
+    ws.onmessage = (event) => {
+      var _a;
+      if (state.ws !== ws) return;
+      let message;
+      try {
+        message = JSON.parse(String(event.data));
+      } catch (e) {
+        return;
+      }
+      if (message.type === "welcome") {
+        state.connected = true;
+        state.retries = 0;
+        setStatus("connected", `接続しました（中継サーバー ${message.relayVersion}）`);
+        addLog(`中継サーバーに接続（チャンネル ${state.channel}）`, "info");
+        return;
+      }
+      if (message.type === "system") {
+        setStatus("disconnected", "ポート 3055 を別の中継サーバーが使っています。止めてから接続し直してください");
+        ws.close();
+        return;
+      }
+      if (message.type === "request") {
+        const id = String(message.id);
+        const command = String(message.command);
+        const row = addLog(`▶ ${command}`, "run");
+        state.inflight.set(id, { command, started: Date.now(), row });
+        parent.postMessage({ pluginMessage: { type: "request", id, command, params: decodeBytes((_a = message.params) != null ? _a : {}) } }, "*");
+      }
+    };
+    ws.onclose = () => {
+      if (state.ws !== ws) return;
+      const wasConnected = state.connected;
+      state.connected = false;
+      state.ws = null;
+      if (state.manualDisconnect) {
+        setStatus("disconnected", "切断しました");
+        return;
+      }
+      if (wasConnected) addLog("中継サーバーとの接続が切れました。繋ぎ直します", "error");
+      scheduleReconnect();
+    };
+  }
+  function scheduleReconnect() {
+    const wait = Math.min(5e3, 500 * Math.pow(2, Math.min(state.retries, 4)));
+    state.retries++;
+    setStatus(
+      "connecting",
+      state.retries > 3 ? `中継サーバーが見つかりません。AI ツール（Claude Code などの MCP クライアント）で Figma のツールを使うと自動で起動します（${Math.round(wait / 1e3)} 秒後に再試行）` : `再接続を待っています…`
+    );
+    state.retryTimer = setTimeout(connect, wait);
+  }
+  function disconnect() {
+    state.manualDisconnect = true;
+    clearTimeout(state.retryTimer || void 0);
+    const ws = state.ws;
+    state.ws = null;
+    state.connected = false;
+    ws == null ? void 0 : ws.close();
+    setStatus("disconnected", "切断しました");
+  }
+  window.onmessage = (event) => {
+    var _a, _b;
+    const message = (_a = event.data) == null ? void 0 : _a.pluginMessage;
+    if (!message) return;
+    switch (message.type) {
+      case "init":
+        state.meta = message.meta;
+        state.settings = message.settings;
+        render();
+        connect();
+        break;
+      case "meta":
+        state.meta = message.meta;
+        render();
+        send({ type: "meta", meta: state.meta });
+        break;
+      case "progress": {
+        const data = message.data;
+        send({ type: "progress", id: message.id, data });
+        const entry = state.inflight.get(String(message.id));
+        if (entry) entry.row.querySelector(".text").textContent = `▶ ${entry.command} — ${data.message}`;
+        break;
+      }
+      case "response": {
+        const id = String(message.id);
+        const ok = message.ok === true;
+        const payload = ok ? { type: "response", id, ok, result: encodeBytes(message.result) } : { type: "response", id, ok, error: message.error };
+        const delivered = send(payload);
+        const entry = state.inflight.get(id);
+        state.inflight.delete(id);
+        if (entry) {
+          const ms = Date.now() - entry.started;
+          const error = (_b = message.error) == null ? void 0 : _b.message;
+          entry.row.dataset.kind = ok ? "ok" : "error";
+          entry.row.querySelector(".text").textContent = ok ? `✓ ${entry.command}（${ms}ms）${delivered ? "" : " ※送信できませんでした"}` : `✗ ${entry.command}: ${error != null ? error : "失敗"}`;
+        }
+        break;
+      }
+    }
+  };
+  function saveSettings() {
+    parent.postMessage({ pluginMessage: __spreadValues({ type: "settings" }, state.settings) }, "*");
+  }
+  $("btn-connect").addEventListener("click", () => {
+    if (state.ws) disconnect();
+    else {
+      state.retries = 0;
+      connect();
+    }
+  });
+  $("readonly").addEventListener("change", (event) => {
+    state.settings.readOnly = event.target.checked;
+    render();
+    saveSettings();
+    addLog(state.settings.readOnly ? "読み取り専用にしました（書き換えのコマンドは断ります）" : "書き換えを許可しました", "info");
+  });
+  function copy(text) {
+    const area = document.createElement("textarea");
+    area.value = text;
+    document.body.appendChild(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+  }
+  $("channel").addEventListener("click", () => {
+    copy(state.channel);
+    addLog(`チャンネル名 ${state.channel} をコピーしました`, "info");
+  });
+  $("btn-clear").addEventListener("click", () => {
+    $("log").innerHTML = "";
+  });
+})();
+
+    </script>
+  </body>
+</html>

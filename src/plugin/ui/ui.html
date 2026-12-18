@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <style>
+      :root {
+        --bg: var(--figma-color-bg, #fff);
+        --bg-2: var(--figma-color-bg-secondary, #f5f5f5);
+        --text: var(--figma-color-text, #1e1e1e);
+        --text-2: var(--figma-color-text-secondary, #6b6b6b);
+        --border: var(--figma-color-border, #e6e6e6);
+        --brand: var(--figma-color-bg-brand, #0d99ff);
+        --ok: var(--figma-color-text-success, #14ae5c);
+        --warn: var(--figma-color-text-warning, #bd8a00);
+        --danger: var(--figma-color-text-danger, #f24822);
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: 12px;
+        font: 12px/1.5 Inter, -apple-system, "Hiragino Sans", sans-serif;
+        background: var(--bg);
+        color: var(--text);
+      }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+      h1 { font-size: 13px; margin: 0; font-weight: 600; }
+      #status { display: flex; align-items: flex-start; gap: 8px; padding: 8px 10px; border-radius: 6px; background: var(--bg-2); margin-top: 10px; }
+      #status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; flex: none; background: var(--text-2); }
+      #status[data-kind="connected"]::before { background: var(--ok); }
+      #status[data-kind="connecting"]::before { background: var(--warn); }
+      #status[data-kind="disconnected"]::before { background: var(--danger); }
+      #status-text { word-break: break-all; }
+      .label { color: var(--text-2); font-size: 11px; margin-top: 12px; }
+      #channel {
+        display: block;
+        width: 100%;
+        margin-top: 4px;
+        padding: 8px 10px;
+        font: 600 20px/1.2 ui-monospace, Menlo, monospace;
+        letter-spacing: 0.08em;
+        text-align: left;
+        color: var(--text);
+        background: var(--bg-2);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        cursor: copy;
+      }
+      #file { color: var(--text-2); margin-top: 4px; word-break: break-all; }
+      .row { display: flex; align-items: center; gap: 8px; margin-top: 12px; }
+      .row label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+      body.readonly #readonly-hint { display: inline; }
+      #readonly-hint { display: none; color: var(--warn); }
+      button {
+        font: inherit;
+        padding: 4px 10px;
+        border-radius: 5px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        cursor: pointer;
+      }
+      details { margin-top: 12px; }
+      summary { cursor: pointer; color: var(--text-2); }
+      input[type="number"] { width: 80px; font: inherit; padding: 2px 6px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 4px; }
+      .log-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; }
+      #log { list-style: none; margin: 4px 0 0; padding: 0; max-height: 230px; overflow-y: auto; border-top: 1px solid var(--border); }
+      #log li { display: flex; gap: 8px; padding: 4px 0; border-bottom: 1px solid var(--border); word-break: break-all; }
+      #log .time { color: var(--text-2); flex: none; font-variant-numeric: tabular-nums; }
+      #log li[data-kind="run"] .text { color: var(--warn); }
+      #log li[data-kind="ok"] .text { color: var(--text); }
+      #log li[data-kind="error"] .text { color: var(--danger); }
+      #log li[data-kind="info"] .text { color: var(--text-2); }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Figma MCP</h1>
+      <button id="btn-connect">切断</button>
+    </header>
+    <div id="status" data-kind="connecting"><span id="status-text">起動中…</span></div>
+
+    <div class="label">チャンネル（クリックでコピー）</div>
+    <button id="channel" title="クリックでコピー"></button>
+    <div id="file"></div>
+
+    <div class="row">
+      <label><input type="checkbox" id="readonly" /> 読み取り専用</label>
+      <span id="readonly-hint">書き換えのコマンドは断ります</span>
+    </div>
+
+    <div class="log-head">
+      <span class="label">実行したコマンド</span>
+      <button id="btn-clear">消去</button>
+    </div>
+    <ul id="log"></ul>
+
+    <script>
+      /*__UI_SCRIPT__*/
+    </script>
+  </body>
+</html>

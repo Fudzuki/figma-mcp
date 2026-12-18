@@ -1,0 +1,15 @@
+{
+  "name": "figma-mcp",
+  "version": "2.2.0",
+  "description": "Figma デスクトップで開いているファイルを Claude Code から読み書きする（MCP サーバー・中継サーバー・Figma プラグイン一式）",
+  "author": { "name": "Fudzuki" },
+  "repository": "https://github.com/Fudzuki/figma-mcp",
+  "license": "MIT",
+  "keywords": ["figma", "mcp", "design"],
+  "mcpServers": {
+    "figma": {
+      "command": "node",
+      "args": ["${CLAUDE_PLUGIN_ROOT}/dist/server.js"]
+    }
+  }
+}

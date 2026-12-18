@@ -1,0 +1,12 @@
+{
+  "name": "fudzuki",
+  "owner": { "name": "fudzuki" },
+  "metadata": { "description": "Fudzuki の Claude Code プラグイン" },
+  "plugins": [
+    {
+      "name": "figma-mcp",
+      "source": "./",
+      "description": "Figma デスクトップで開いているファイルを Claude Code から読み書きする"
+    }
+  ]
+}

@@ -1,0 +1,2 @@
+# Windows で clone しても改行を LF のままにする（生成物の一致の確認と、sh スクリプトのため）
+* text=auto eol=lf
